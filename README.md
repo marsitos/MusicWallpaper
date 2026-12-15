@@ -28,10 +28,12 @@ El teléfono debe admitir fondos de pantalla animados; algunos modelos de entrad
 
 ### Aviso de Play Protect
 
-Google Play Protect puede bloquear la instalación porque la app no viene de Play Store y pide acceso a notificaciones. No te pido desactivar ninguna protección: si prefieres, revisa el código y compílala tú.
+Google Play Protect puede bloquear la instalación porque la app no viene de Play Store y pide acceso a notificaciones.
+si quieres descargarla tienes que ir a play store>tu perfil (arriba derecha usualmente)>play protect>configuración (arriba derecha) >pausar "Analizar las apps con play protect", después de la instalación lo puedes volver a instalar.
+El código es Open source para que cualquiera pueda revisar su contenido y verificar qué no tiene intenciones dañinas 
 
 ## Compilar desde el código
-
+si quieres compilar la app por tus propios medios usa estos pasos:
 1. Clona este repositorio y ábrelo en Android Studio.
 2. Espera a que termine la sincronización de Gradle.
 3. Conecta tu teléfono con la depuración USB activada y pulsa **Run**.
