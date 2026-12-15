@@ -42,6 +42,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val error = java.io.File(filesDir, "error.txt")
+        if (error.exists()) {
+            val report = error.readText()
+            error.delete()
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report)
+            startActivity(Intent.createChooser(send, "Enviar error"))
+            return
+        }
         prefs = Prefs(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -136,6 +144,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!::preview.isInitialized) return
         preview.reload()
         val ok = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
         accessStatus.text = if (ok) "✅ Acceso concedido" else "❌ Falta conceder el acceso"
@@ -148,14 +157,29 @@ class MainActivity : ComponentActivity() {
 
     private fun openWallpaperPicker() {
         val component = ComponentName(this, MusicWallpaperService::class.java)
-        try {
-            startActivity(
-                Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                    .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component)
-            )
-        } catch (_: Exception) {
-            startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
+        val intents = listOf(
+            Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component),
+            Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)
+        )
+        for (intent in intents) {
+            try {
+                startActivity(intent)
+                return
+            } catch (_: Exception) {
+            }
         }
+        val supported = packageManager.hasSystemFeature(
+            android.content.pm.PackageManager.FEATURE_LIVE_WALLPAPER
+        )
+        android.app.AlertDialog.Builder(this)
+            .setTitle("No se puede activar")
+            .setMessage(
+                if (supported) "Tu teléfono no permite abrir el selector. Busca \"Fondos animados\" en los ajustes de fondo de pantalla."
+                else "Este teléfono no es compatible con fondos de pantalla animados."
+            )
+            .setPositiveButton("Entendido", null)
+            .show()
     }
 
     /** Copia la imagen elegida a almacenamiento interno, reducida al tamaño de pantalla (ahorra RAM). */
